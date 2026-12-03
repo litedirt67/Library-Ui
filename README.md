@@ -1,9 +1,8 @@
-=====================================================
-LITEDIRT GLASS UI LIBRARY - PANDUAN & KOMPONEN LENGKAP
-=====================================================
+-- ========================================================
+-- LITEDIRT GLASS UI LIBRARY - QUICKSTART GUIDE
+-- ========================================================
 
-[1] LOAD LIBRARY & BUAT TAB
-------------------------------------------------------------
+-- 1. LOAD LIBRARY DARI GITHUB
 local Lib = loadstring(game:HttpGet("https://raw.githubusercontent.com/litedirt67/Library-Ui/refs/heads/main/Litedirt.lib"))()
 
 local win = Lib.new({
@@ -13,15 +12,12 @@ local win = Lib.new({
     Height = 290
 })
 
--- Ambil tab bawaan atau buat tab baru
+-- 2. MANAGEMENT TAB
 local mainTab = win.Pages["Main"] or win:AddTab("Main")
 local farmTab = win:AddTab("AutoFarm")
+local utilTab = win:AddTab("Utility")
 
-Catatan: Gunakan ZIndex >= 30 pada elemen di dalam tab agar teks dan kontrol berada di atas lapisan kaca/shimmer.
-
-
-[2] HELPER KOMPONEN (SECTION, BUTTON, TOGGLE, INPUT)
-------------------------------------------------------------
+-- 3. HELPER FUNCTIONS (PASTE DIBATAS ATAS SCRIPT FITUR)
 local TweenService = game:GetService("TweenService")
 
 local function addSection(parent, order, text)
@@ -36,6 +32,7 @@ local function addSection(parent, order, text)
     l.TextXAlignment = Enum.TextXAlignment.Left
     l.ZIndex = 31
     l.Parent = parent
+    return l
 end
 
 local function addBtn(parent, order, text, cb)
@@ -176,41 +173,36 @@ local function addInput(parent, order, text, def, cb)
     return box
 end
 
+-- 4. CONTOH IMPLEMENTASI FITUR
+local isAutoFarm = false
+local farmDelay = 0.1
+local farmGen = 0
 
-[3] CONTOH PEMAKAIAN LENGKAP
-------------------------------------------------------------
-local delayVal = 0.2
-local running = false
-local gen = 0
+addSection(farmTab, 1, "--- AUTOFARM SETTINGS ---")
 
-addSection(mainTab, 1, "--- MAIN ---")
+addToggle(farmTab, 2, "Auto Farm", function(state)
+    isAutoFarm = state
+    farmGen = farmGen + 1
+    local currentGen = farmGen
 
-addToggle(mainTab, 2, "Auto Feature", function(on)
-    running = on
-    gen += 1
-    local current = gen
-    if on then
+    if state then
         task.spawn(function()
-            while running and gen == current do
-                -- Masukkan logika/remote fitur kamu di sini
-                task.wait(delayVal)
+            while isAutoFarm and farmGen == currentGen do
+                -- Tambahkan aksi remote / logika game di sini
+                task.wait(farmDelay)
             end
         end)
     end
 end)
 
-addInput(mainTab, 3, "Delay (detik)", delayVal, function(v)
-    delayVal = math.max(0.05, v)
+addInput(farmTab, 3, "Delay (detik)", farmDelay, function(val)
+    farmDelay = math.max(0.02, val)
 end)
 
-addBtn(mainTab, 4, "Run Once", function(btn)
-    print("Clicked:", btn.Text)
+addBtn(farmTab, 4, "Reset Counter", function(btn)
+    farmGen = 0
+    btn.Text = "Reset Done!"
+    task.delay(1, function()
+        if btn and btn.Parent then btn.Text = "Reset Counter" end
+    end)
 end)
-
-
-[4] INFORMASI SINGKAT
-------------------------------------------------------------
-- Library  : LITEDIRT Glass UI Library
-- Repo URL : https://raw.githubusercontent.com/litedirt67/Library-Ui/refs/heads/main/Litedirt.lib
-- Platform : Mobile / Android (Delta Executor)
-- Author   : @litedirt67 / LITEDIRT
