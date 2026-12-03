@@ -144,8 +144,6 @@ local function addInput(parent, order, text, def, cb)
 end
 
 
-```
-contoh pakai
 addSection(mainTab, 1, "--- MAIN ---")
 addToggle(mainTab, 2, "Auto Feature", function(on) print("Toggle:", on) end)
 addInput(mainTab, 3, "Delay", 0.2, function(v) print("Delay:", v) end)
